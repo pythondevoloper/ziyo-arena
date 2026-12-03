@@ -1,0 +1,6 @@
+{
+  "name": "ZiyoArena — Maktab Olimpiadalari Platformasi",
+  "description": "O‘qituvchilar va o‘quvchilar uchun onlayn maktab olimpiadalari, test musobaqalari va reyting boshqaruv platformasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

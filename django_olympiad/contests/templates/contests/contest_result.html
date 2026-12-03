@@ -1,0 +1,56 @@
+{% extends "contests/base.html" %}
+{% block title %}Natija: {{ contest.title }} — Kelajak Markazi Olimpiadasi{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+  <div class="bg-white border border-slate-200 rounded-xl p-8">
+    <div class="text-xs text-slate-500 mb-1">{{ student.full_name }} · {{ student.grade }}-sinf</div>
+    <h1 class="font-display text-2xl font-bold text-slate-900 mb-6">{{ contest.title }} — Natijangiz</h1>
+
+    <div class="grid grid-cols-3 gap-4 border-y border-slate-200 py-5 mb-6">
+      <div>
+        <div class="text-xs text-slate-500">To‘plangan ball</div>
+        <div class="font-mono text-2xl font-bold text-blue-700 tabular-nums">{{ attempt.score }} / {{ attempt.max_score }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-500">Sarflangan vaqt</div>
+        <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums">{{ attempt.formatted_duration }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-500">Reyting o‘rni</div>
+        <div class="font-mono text-2xl font-bold text-emerald-700 tabular-nums">{{ rank }}-o‘rin</div>
+      </div>
+    </div>
+
+    <a href="{% url 'contests:contest_list' %}" class="inline-block px-5 py-2.5 bg-blue-700 text-white text-sm font-semibold rounded-lg hover:bg-blue-800">
+      Barcha musobaqalarga qaytish
+    </a>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 font-display font-bold text-slate-900">Umumiy reyting jadvali</div>
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+        <tr>
+          <th class="px-5 py-3">O‘rin</th>
+          <th class="px-5 py-3">O‘quvchi</th>
+          <th class="px-5 py-3">Sinf</th>
+          <th class="px-5 py-3 text-right">Ball</th>
+          <th class="px-5 py-3 text-right">Vaqt</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for row in leaderboard %}
+          <tr {% if row.student_id == student.id %}class="bg-blue-50/60 font-semibold"{% endif %}>
+            <td class="px-5 py-3 font-mono tabular-nums">{{ forloop.counter }}</td>
+            <td class="px-5 py-3">{{ row.student.full_name }}</td>
+            <td class="px-5 py-3 tabular-nums">{{ row.student.grade }}-sinf</td>
+            <td class="px-5 py-3 text-right font-mono text-blue-700 tabular-nums">{{ row.score }} / {{ row.max_score }}</td>
+            <td class="px-5 py-3 text-right font-mono tabular-nums">{{ row.formatted_duration }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

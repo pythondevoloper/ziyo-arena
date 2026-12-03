@@ -1,0 +1,378 @@
+{
+  "students": [
+    {
+      "id": "st-1",
+      "firstName": "Ali",
+      "lastName": "Valiyev",
+      "grade": 8,
+      "createdAt": "2026-11-20T09:25:34.410Z"
+    },
+    {
+      "id": "st-2",
+      "firstName": "Madina",
+      "lastName": "Tursunova",
+      "grade": 7,
+      "createdAt": "2026-11-21T09:25:34.410Z"
+    },
+    {
+      "id": "st-3",
+      "firstName": "Jasur",
+      "lastName": "Qodirov",
+      "grade": 10,
+      "createdAt": "2026-11-22T09:25:34.410Z"
+    },
+    {
+      "id": "st-4",
+      "firstName": "Sevara",
+      "lastName": "Toshmatova",
+      "grade": 9,
+      "createdAt": "2026-11-23T09:25:34.410Z"
+    }
+  ],
+  "olympiads": [
+    {
+      "id": "oly-math-1",
+      "title": "Matematika Bahorgi Respublika Kubogi",
+      "subject": "Matematika",
+      "description": "Algebra, geometriya va kombinatorika bo‘yicha 2 bosqichli ochiq maktab olimpiadasi.",
+      "rules": "1. Har bir ishtirokchi testni faqat 1 marta topshiradi.\n2. Kalkulyator va tashqi yordamdan foydalanish taqiqlanadi.\n3. Teng ballda kamroq vaqt sarflagan o‘quvchi yuqori o‘ringa chiqadi.",
+      "prizeInfo": "1–3-o‘rin sohiblariga Oltin, Kumush va Bronza diplomlari hamda elektron sertifikat.",
+      "minGrade": 6,
+      "maxGrade": 9,
+      "stagesCount": 2,
+      "questionsCount": 5,
+      "priceUzs": 0,
+      "durationMinutes": 45,
+      "status": "active",
+      "startAt": "2026-11-23T09:25:34.410Z",
+      "endAt": "2026-12-03T09:25:34.410Z",
+      "isPublished": true,
+      "createdAt": "2026-11-22T09:25:34.410Z"
+    },
+    {
+      "id": "oly-info-2",
+      "title": "Informatika va Algoritmlar Grand-Prisi",
+      "subject": "Informatika",
+      "description": "Algoritmik fikrlash, sanoq sistemalari, Python asoslari va murakkablik tahlili bo‘yicha musobaqa.",
+      "rules": "1. Test 2 bosqichdan iborat.\n2. Pullik musobaqa: to‘lov tasdiqlangach test ochiladi.\n3. Belgilangan vaqt tugaganda javoblar avtomatik saqlanadi.",
+      "prizeInfo": "Eng yaxshi natija ko‘rsatgan 5 nafar o‘quvchiga IT-akademiyada grant va sertifikat.",
+      "minGrade": 8,
+      "maxGrade": 11,
+      "stagesCount": 2,
+      "questionsCount": 4,
+      "priceUzs": 15000,
+      "durationMinutes": 60,
+      "status": "active",
+      "startAt": "2026-11-25T03:25:34.410Z",
+      "endAt": "2026-12-01T09:25:34.410Z",
+      "isPublished": true,
+      "createdAt": "2026-11-23T09:25:34.410Z"
+    },
+    {
+      "id": "oly-eng-3",
+      "title": "Ingliz tili: Academic Challenge",
+      "subject": "Ingliz tili",
+      "description": "Use of English, Reading Comprehension va akademik so‘z boyligi bo‘yicha bellashuv.",
+      "rules": "1. Lug‘at va tarjimon dasturlardan foydalanish man etiladi.",
+      "prizeInfo": "Barcha ishtirokchilarga elektron sertifikat, g‘oliblarga I–III darajali diplom.",
+      "minGrade": 5,
+      "maxGrade": 8,
+      "stagesCount": 1,
+      "questionsCount": 4,
+      "priceUzs": 10000,
+      "durationMinutes": 40,
+      "status": "upcoming",
+      "startAt": "2026-11-28T09:25:34.410Z",
+      "endAt": "2026-12-05T09:25:34.410Z",
+      "isPublished": true,
+      "createdAt": "2026-11-24T09:25:34.410Z"
+    },
+    {
+      "id": "oly-logic-4",
+      "title": "Mantiqiy Savollar Kuzgi Turniri",
+      "subject": "Mantiqiy savollar",
+      "description": "Tezkor mantiqiy masalalar, sonli ketma-ketliklar va fazoviy fikrlash turniri.",
+      "rules": "Musobaqa yakunlangan. Barcha ishtirokchilar o‘z natijalari va umumiy reytingni ko‘rishlari mumkin.",
+      "prizeInfo": "Top-10 ishtirokchilarga faxriy yorliq.",
+      "minGrade": 5,
+      "maxGrade": 11,
+      "stagesCount": 1,
+      "questionsCount": 2,
+      "priceUzs": 0,
+      "durationMinutes": 30,
+      "status": "finished",
+      "startAt": "2026-11-10T09:25:34.410Z",
+      "endAt": "2026-11-20T09:25:34.410Z",
+      "isPublished": true,
+      "createdAt": "2026-11-07T09:25:34.410Z"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-m-1",
+      "olympiadId": "oly-math-1",
+      "stageNumber": 1,
+      "order": 1,
+      "text": "Agar 3x + 7 = 28 tenglama berilgan bo‘lsa, x ning qiymatini toping.",
+      "optionA": "5",
+      "optionB": "6",
+      "optionC": "7",
+      "optionD": "8",
+      "correctOption": "C",
+      "points": 5
+    },
+    {
+      "id": "q-m-2",
+      "olympiadId": "oly-math-1",
+      "stageNumber": 1,
+      "order": 2,
+      "text": "To‘g‘ri burchakli uchburchakning katetlari 6 sm va 8 sm ga teng. Gipotenuzasini toping.",
+      "optionA": "10 sm",
+      "optionB": "12 sm",
+      "optionC": "14 sm",
+      "optionD": "9 sm",
+      "correctOption": "A",
+      "points": 5
+    },
+    {
+      "id": "q-m-3",
+      "olympiadId": "oly-math-1",
+      "stageNumber": 1,
+      "order": 3,
+      "text": "1 dan 20 gacha bo‘lgan natural sonlar orasida nechta tub son bor?",
+      "optionA": "7 ta",
+      "optionB": "8 ta",
+      "optionC": "9 ta",
+      "optionD": "6 ta",
+      "correctOption": "B",
+      "points": 5
+    },
+    {
+      "id": "q-m-4",
+      "olympiadId": "oly-math-1",
+      "stageNumber": 2,
+      "order": 4,
+      "text": "Soat 14:30 da soat va minut millari orasidagi kichik burchak necha gradusni tashkil etadi?",
+      "optionA": "90°",
+      "optionB": "105°",
+      "optionC": "115°",
+      "optionD": "120°",
+      "correctOption": "B",
+      "points": 10
+    },
+    {
+      "id": "q-m-5",
+      "olympiadId": "oly-math-1",
+      "stageNumber": 2,
+      "order": 5,
+      "text": "Sinfdagi 30 nafar o‘quvchidan 18 nafari matematikaga, 15 nafari informatikaga qatnashadi. Har bir o‘quvchi kamida bitta to‘garakka borsa, ikkalasiga ham qatnashadiganlar nechta?",
+      "optionA": "2 ta",
+      "optionB": "3 ta",
+      "optionC": "4 ta",
+      "optionD": "5 ta",
+      "correctOption": "B",
+      "points": 10
+    },
+    {
+      "id": "q-i-1",
+      "olympiadId": "oly-info-2",
+      "stageNumber": 1,
+      "order": 1,
+      "text": "Ikkilik sanoq sistemasidagi 10110 soni o‘nlik sanoq sistemasida nechaga teng?",
+      "optionA": "20",
+      "optionB": "22",
+      "optionC": "24",
+      "optionD": "18",
+      "correctOption": "B",
+      "points": 10
+    },
+    {
+      "id": "q-i-2",
+      "olympiadId": "oly-info-2",
+      "stageNumber": 1,
+      "order": 2,
+      "text": "Python dasturlash tilida ro‘yxat (list) oxiriga bitta element qo‘shuvchi metod qaysi?",
+      "optionA": "add()",
+      "optionB": "push()",
+      "optionC": "append()",
+      "optionD": "extend_one()",
+      "correctOption": "C",
+      "points": 10
+    },
+    {
+      "id": "q-i-3",
+      "olympiadId": "oly-info-2",
+      "stageNumber": 2,
+      "order": 3,
+      "text": "Tartiblangan massivda Binary Search algoritmining eng yomon holatdagi vaqt murakkabligi qanday?",
+      "optionA": "O(n)",
+      "optionB": "O(log n)",
+      "optionC": "O(n log n)",
+      "optionD": "O(1)",
+      "correctOption": "B",
+      "points": 15
+    },
+    {
+      "id": "q-i-4",
+      "olympiadId": "oly-info-2",
+      "stageNumber": 2,
+      "order": 4,
+      "text": "1 Kilobayt axborot nechta baytga teng?",
+      "optionA": "1000 bayt",
+      "optionB": "1024 bayt",
+      "optionC": "512 bayt",
+      "optionD": "2048 bayt",
+      "correctOption": "B",
+      "points": 5
+    },
+    {
+      "id": "q-l-1",
+      "olympiadId": "oly-logic-4",
+      "stageNumber": 1,
+      "order": 1,
+      "text": "Ketma-ketlikni davom ettiring: 2, 6, 12, 20, 30, ...",
+      "optionA": "40",
+      "optionB": "42",
+      "optionC": "44",
+      "optionD": "38",
+      "correctOption": "B",
+      "points": 10
+    },
+    {
+      "id": "q-l-2",
+      "olympiadId": "oly-logic-4",
+      "stageNumber": 1,
+      "order": 2,
+      "text": "Poygada siz 2-o‘rindagi yuguruvchini quvib o‘tdingiz. Endi nechanchi o‘rindasiz?",
+      "optionA": "1-o‘rinda",
+      "optionB": "2-o‘rinda",
+      "optionC": "3-o‘rinda",
+      "optionD": "Aniqlab bo‘lmaydi",
+      "correctOption": "B",
+      "points": 10
+    }
+  ],
+  "registrations": [
+    {
+      "id": "reg-1",
+      "olympiadId": "oly-math-1",
+      "studentId": "st-2",
+      "paymentStatus": "free",
+      "receiptCode": "",
+      "registeredAt": "2026-11-24T09:25:34.410Z"
+    },
+    {
+      "id": "reg-2",
+      "olympiadId": "oly-math-1",
+      "studentId": "st-4",
+      "paymentStatus": "free",
+      "receiptCode": "",
+      "registeredAt": "2026-11-24T13:25:34.410Z"
+    },
+    {
+      "id": "reg-3",
+      "olympiadId": "oly-info-2",
+      "studentId": "st-3",
+      "paymentStatus": "paid",
+      "receiptCode": "PAYME-99412",
+      "registeredAt": "2026-11-25T05:25:34.410Z"
+    },
+    {
+      "id": "reg-4",
+      "olympiadId": "oly-logic-4",
+      "studentId": "st-1",
+      "paymentStatus": "free",
+      "receiptCode": "",
+      "registeredAt": "2026-11-15T09:25:34.410Z"
+    },
+    {
+      "id": "reg-1795598734454",
+      "olympiadId": "oly-math-1",
+      "studentId": "st-1",
+      "paymentStatus": "free",
+      "receiptCode": "",
+      "registeredAt": "2026-11-25T09:25:34.454Z"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "att-1",
+      "registrationId": "reg-1",
+      "olympiadId": "oly-math-1",
+      "studentId": "st-2",
+      "startedAt": "2026-11-24T15:25:34.410Z",
+      "finishedAt": "2026-11-24T15:37:54.410Z",
+      "score": 35,
+      "maxScore": 35,
+      "durationSeconds": 740,
+      "isSubmitted": true,
+      "answers": {
+        "q-m-1": "C",
+        "q-m-2": "A",
+        "q-m-3": "B",
+        "q-m-4": "B",
+        "q-m-5": "B"
+      }
+    },
+    {
+      "id": "att-2",
+      "registrationId": "reg-2",
+      "olympiadId": "oly-math-1",
+      "studentId": "st-4",
+      "startedAt": "2026-11-24T23:25:34.410Z",
+      "finishedAt": "2026-11-24T23:39:59.410Z",
+      "score": 25,
+      "maxScore": 35,
+      "durationSeconds": 865,
+      "isSubmitted": true,
+      "answers": {
+        "q-m-1": "C",
+        "q-m-2": "A",
+        "q-m-3": "B",
+        "q-m-4": "A",
+        "q-m-5": "B"
+      }
+    },
+    {
+      "id": "att-3",
+      "registrationId": "reg-3",
+      "olympiadId": "oly-info-2",
+      "studentId": "st-3",
+      "startedAt": "2026-11-25T06:25:34.410Z",
+      "finishedAt": "2026-11-25T06:35:44.410Z",
+      "score": 40,
+      "maxScore": 40,
+      "durationSeconds": 610,
+      "isSubmitted": true,
+      "answers": {
+        "q-i-1": "B",
+        "q-i-2": "C",
+        "q-i-3": "B",
+        "q-i-4": "B"
+      }
+    },
+    {
+      "id": "att-4",
+      "registrationId": "reg-4",
+      "olympiadId": "oly-logic-4",
+      "studentId": "st-1",
+      "startedAt": "2026-11-16T09:25:34.410Z",
+      "finishedAt": "2026-11-16T09:32:34.410Z",
+      "score": 20,
+      "maxScore": 20,
+      "durationSeconds": 420,
+      "isSubmitted": true,
+      "answers": {
+        "q-l-1": "B",
+        "q-l-2": "B"
+      }
+    }
+  ],
+  "teacherCredentials": {
+    "id": "u-teacher-1",
+    "username": "ustoz",
+    "fullName": "Dilshod Karimov",
+    "passwordSalt": "93e482fa2afdcfa1815120ff82075ee2",
+    "passwordHash": "54f14ca1e31eb45962754e7399aab42e9f2a5b42b603616eec80c36a2d5e996334821327dee91e742a478c3fc2b3851916746d04decf689d105d648c2b4a510f"
+  }
+}

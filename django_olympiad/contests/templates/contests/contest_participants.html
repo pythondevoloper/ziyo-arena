@@ -1,0 +1,56 @@
+{% extends "contests/base.html" %}
+{% block title %}Qatnashchilar: {{ contest.title }} — Kelajak Markazi Olimpiadasi{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <a href="{% url 'contests:teacher_dashboard' %}" class="text-sm text-slate-600 hover:text-slate-900">&larr; Boshqaruv paneli</a>
+  <h1 class="font-display text-2xl font-bold text-slate-900 mt-2">{{ contest.title }} — Qatnashchilar va natijalar</h1>
+</div>
+
+<div class="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+      <tr>
+        <th class="px-5 py-3">O‘quvchi</th>
+        <th class="px-5 py-3">Sinf</th>
+        <th class="px-5 py-3">To‘lov holati</th>
+        <th class="px-5 py-3">Natija</th>
+        <th class="px-5 py-3 text-right">To‘lovni boshqarish</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for row in rows %}
+        <tr>
+          <td class="px-5 py-3 font-medium text-slate-900">{{ row.registration.student.full_name }}</td>
+          <td class="px-5 py-3 text-slate-600 tabular-nums">{{ row.registration.student.grade }}-sinf</td>
+          <td class="px-5 py-3 text-xs font-medium">
+            {{ row.registration.get_payment_status_display }}
+            {% if row.registration.receipt_code %}<span class="font-mono text-slate-400">({{ row.registration.receipt_code }})</span>{% endif %}
+          </td>
+          <td class="px-5 py-3 font-mono text-xs tabular-nums">
+            {% if row.attempt %}
+              {{ row.attempt.score }} / {{ row.attempt.max_score }} ({{ row.attempt.formatted_duration }})
+            {% else %}
+              Topshirilmagan
+            {% endif %}
+          </td>
+          <td class="px-5 py-3 text-right">
+            <form method="post" class="inline-flex items-center gap-2">
+              {% csrf_token %}
+              <input type="hidden" name="registration_id" value="{{ row.registration.id }}" />
+              <select name="payment_status" class="rounded border border-slate-300 px-2 py-1 text-xs">
+                <option value="free" {% if row.registration.payment_status == 'free' %}selected{% endif %}>Bepul</option>
+                <option value="pending" {% if row.registration.payment_status == 'pending' %}selected{% endif %}>Kutilmoqda</option>
+                <option value="paid" {% if row.registration.payment_status == 'paid' %}selected{% endif %}>To‘langan</option>
+              </select>
+              <button type="submit" class="px-2.5 py-1 bg-slate-900 text-white text-xs rounded hover:bg-slate-800">Saqlash</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Hali qatnashchilar yo‘q.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

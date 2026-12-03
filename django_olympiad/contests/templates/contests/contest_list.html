@@ -1,0 +1,78 @@
+{% extends "contests/base.html" %}
+{% block title %}Musobaqalar — Kelajak Markazi Olimpiadasi{% endblock %}
+
+{% block content %}
+<section class="mb-8">
+  <h1 class="font-display text-3xl font-extrabold tracking-tight text-slate-900 mb-2">Maktab Olimpiadalari va Musobaqalar</h1>
+  <p class="text-slate-600 max-w-2xl">Sinfingizga mos musobaqani tanlang, ism-familiya va sinfingizni tasdiqlab testni ishlang.</p>
+</section>
+
+<form method="get" class="bg-white border border-slate-200 rounded-xl p-4 mb-8 flex flex-wrap items-center gap-3">
+  <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+    <a href="?status=all&grade={{ grade_filter }}&subject={{ subject_filter }}" class="px-3 py-1.5 text-xs font-medium rounded-md {% if status_filter == 'all' %}bg-white text-slate-900 shadow-sm font-semibold{% else %}text-slate-600{% endif %}">Barchasi</a>
+    <a href="?status=active&grade={{ grade_filter }}&subject={{ subject_filter }}" class="px-3 py-1.5 text-xs font-medium rounded-md {% if status_filter == 'active' %}bg-white text-slate-900 shadow-sm font-semibold{% else %}text-slate-600{% endif %}">Faol</a>
+    <a href="?status=upcoming&grade={{ grade_filter }}&subject={{ subject_filter }}" class="px-3 py-1.5 text-xs font-medium rounded-md {% if status_filter == 'upcoming' %}bg-white text-slate-900 shadow-sm font-semibold{% else %}text-slate-600{% endif %}">Kutilayotgan</a>
+    <a href="?status=finished&grade={{ grade_filter }}&subject={{ subject_filter }}" class="px-3 py-1.5 text-xs font-medium rounded-md {% if status_filter == 'finished' %}bg-white text-slate-900 shadow-sm font-semibold{% else %}text-slate-600{% endif %}">Tugagan</a>
+  </div>
+
+  <input type="hidden" name="status" value="{{ status_filter }}" />
+  <select name="grade" onchange="this.form.submit()" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+    <option value="">Barcha sinflar</option>
+    {% for g in grades %}
+      <option value="{{ g }}" {% if grade_filter == g|stringformat:"s" %}selected{% endif %}>{{ g }}-sinf</option>
+    {% endfor %}
+  </select>
+
+  <select name="subject" onchange="this.form.submit()" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+    <option value="">Barcha fanlar</option>
+    {% for sub in subjects %}
+      <option value="{{ sub }}" {% if subject_filter == sub %}selected{% endif %}>{{ sub }}</option>
+    {% endfor %}
+  </select>
+
+  <input type="text" name="q" value="{{ query }}" placeholder="Musobaqa nomi bo‘yicha qidirish..." class="flex-1 min-w-[200px] rounded-lg border border-slate-300 px-3.5 py-2 text-sm" />
+  <button type="submit" class="px-4 py-2 text-sm font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800">Qidirish</button>
+</form>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  {% for item in contests %}
+    <article class="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between hover:border-slate-300 transition-colors">
+      <div>
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+          <span>{{ item.subject }} · {{ item.grade_range_label }}</span>
+          <span class="font-semibold {% if item.status == 'active' %}text-emerald-700{% elif item.status == 'upcoming' %}text-amber-700{% else %}text-slate-500{% endif %}">
+            {{ item.get_status_display }}
+          </span>
+        </div>
+        <h2 class="font-display text-lg font-bold text-slate-900 mb-2">{{ item.title }}</h2>
+        <p class="text-sm text-slate-600 line-clamp-2 mb-5">{{ item.description }}</p>
+      </div>
+
+      <div>
+        <div class="border-t border-slate-100 pt-4 mb-5 grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <div class="text-slate-500">Bosqich / Savol</div>
+            <div class="font-semibold text-slate-900 tabular-nums">{{ item.stages_count }} / {{ item.q_count }} ta</div>
+          </div>
+          <div>
+            <div class="text-slate-500">Davomiylik</div>
+            <div class="font-semibold text-slate-900 tabular-nums">{{ item.duration_minutes }} daq</div>
+          </div>
+          <div>
+            <div class="text-slate-500">Narxi</div>
+            <div class="font-semibold text-slate-900 tabular-nums">{{ item.formatted_price }}</div>
+          </div>
+        </div>
+
+        <a href="{% url 'contests:contest_detail' item.pk %}" class="block w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800">
+          Batafsil / Testga kirish
+        </a>
+      </div>
+    </article>
+  {% empty %}
+    <div class="col-span-full bg-white border border-slate-200 rounded-xl p-12 text-center text-slate-500">
+      Tanlangan mezonlar bo‘yicha musobaqa topilmadi.
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

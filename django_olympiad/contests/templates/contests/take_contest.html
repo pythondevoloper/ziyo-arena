@@ -1,0 +1,76 @@
+{% extends "contests/base.html" %}
+{% block title %}Test: {{ contest.title }} — Kelajak Markazi Olimpiadasi{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <div class="bg-white border border-slate-200 rounded-xl p-5 mb-6 flex items-center justify-between sticky top-20 z-20">
+    <div>
+      <div class="text-xs text-slate-500">{{ student.full_name }} · {{ student.grade }}-sinf</div>
+      <h1 class="font-display text-lg font-bold text-slate-900">{{ contest.title }}</h1>
+    </div>
+    <div class="text-right">
+      <div class="text-xs text-slate-500">Qolgan vaqt</div>
+      <div id="countdown" class="font-mono text-xl font-bold text-blue-700 tabular-nums">--:--</div>
+    </div>
+  </div>
+
+  <form id="exam-form" method="post" class="space-y-6">
+    {% csrf_token %}
+    {% for q in questions %}
+      <div class="bg-white border border-slate-200 rounded-xl p-6">
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+          <span>{{ q.stage_number }}-bosqich · {{ forloop.counter }}-savol</span>
+          <span class="font-mono font-semibold text-slate-700 tabular-nums">{{ q.points }} ball</span>
+        </div>
+        <p class="font-medium text-slate-900 mb-4">{{ q.text }}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="radio" name="question_{{ q.id }}" value="A" class="text-blue-600" />
+            <span><strong class="font-mono mr-1">A.</strong> {{ q.option_a }}</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="radio" name="question_{{ q.id }}" value="B" class="text-blue-600" />
+            <span><strong class="font-mono mr-1">B.</strong> {{ q.option_b }}</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="radio" name="question_{{ q.id }}" value="C" class="text-blue-600" />
+            <span><strong class="font-mono mr-1">C.</strong> {{ q.option_c }}</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="radio" name="question_{{ q.id }}" value="D" class="text-blue-600" />
+            <span><strong class="font-mono mr-1">D.</strong> {{ q.option_d }}</span>
+          </label>
+        </div>
+      </div>
+    {% empty %}
+      <div class="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500 text-sm">
+        Hali bu musobaqa uchun savollar qo‘shilmagan.
+      </div>
+    {% endfor %}
+
+    {% if questions %}
+      <button type="submit" class="w-full py-3 px-6 bg-blue-700 text-white font-semibold rounded-xl hover:bg-blue-800">
+        Testni yakunlash va yuborish
+      </button>
+    {% endif %}
+  </form>
+</div>
+
+<script>
+  let secondsLeft = {{ remaining_seconds }};
+  const el = document.getElementById("countdown");
+  const form = document.getElementById("exam-form");
+  function tick() {
+    const mins = Math.floor(secondsLeft / 60);
+    const secs = secondsLeft % 60;
+    el.textContent = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    if (secondsLeft <= 0) {
+      form.submit();
+      return;
+    }
+    secondsLeft -= 1;
+    setTimeout(tick, 1000);
+  }
+  tick();
+</script>
+{% endblock %}

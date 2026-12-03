@@ -1,0 +1,25 @@
+{% extends "contests/base.html" %}
+{% block title %}To‘lov — {{ contest.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto bg-white border border-slate-200 rounded-xl p-8">
+  <div class="text-xs text-slate-500 mb-1">{{ student.full_name }} · {{ student.grade }}-sinf</div>
+  <h1 class="font-display text-xl font-bold text-slate-900 mb-2">Musobaqa to‘lovini tasdiqlash</h1>
+  <p class="text-sm text-slate-600 mb-6">{{ contest.title }} — <strong>{{ contest.formatted_price }}</strong></p>
+
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    <div>
+      <label class="block text-xs font-medium text-slate-700 mb-1">{{ form.method.label }}</label>
+      {{ form.method }}
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-700 mb-1">{{ form.receipt_code.label }}</label>
+      {{ form.receipt_code }}
+    </div>
+    <button type="submit" class="w-full py-2.5 bg-blue-700 text-white text-sm font-semibold rounded-lg hover:bg-blue-800">
+      To‘lovni tasdiqlash va testga o‘tish
+    </button>
+  </form>
+</div>
+{% endblock %}

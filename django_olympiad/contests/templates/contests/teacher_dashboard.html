@@ -1,0 +1,162 @@
+{% extends "contests/base.html" %}
+{% block title %}O‘qituvchi paneli — Kelajak Markazi Olimpiadasi{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-slate-900">O‘qituvchi boshqaruv paneli</h1>
+    <p class="text-sm text-slate-600">Musobaqalarni boshqaring, bazaga o‘quvchi qo‘shing va natijalarni kuzating.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-3">
+    <a href="{% url 'contests:teacher_credentials' %}" class="px-4 py-2.5 border border-slate-300 bg-white text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-50">
+      Login va parol
+    </a>
+    <a href="{% url 'contests:contest_create' %}" class="px-4 py-2.5 bg-blue-700 text-white text-sm font-semibold rounded-lg hover:bg-blue-800">
+      + Musobaqa
+    </a>
+  </div>
+</div>
+
+<!-- Musobaqalar jadvali -->
+<section class="bg-white border border-slate-200 rounded-xl overflow-x-auto mb-8">
+  <div class="px-5 py-4 border-b border-slate-200 font-display font-bold text-slate-900">Musobaqalar ro‘yxati</div>
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+      <tr>
+        <th class="px-5 py-3">Nomi va fani</th>
+        <th class="px-5 py-3">Sinf oralig‘i</th>
+        <th class="px-5 py-3">Bosqich / Savol</th>
+        <th class="px-5 py-3">Narxi</th>
+        <th class="px-5 py-3">Davomiyligi</th>
+        <th class="px-5 py-3">Holati</th>
+        <th class="px-5 py-3 text-right">Amallar</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for item in contests %}
+        <tr class="hover:bg-slate-50">
+          <td class="px-5 py-3.5">
+            <div class="font-semibold text-slate-900">{{ item.title }}</div>
+            <div class="text-xs text-slate-500">{{ item.subject }}</div>
+          </td>
+          <td class="px-5 py-3.5 text-slate-700">{{ item.grade_range_label }}</td>
+          <td class="px-5 py-3.5 font-mono text-xs tabular-nums">{{ item.stages_count }} bosqich · {{ item.q_count }} savol</td>
+          <td class="px-5 py-3.5 font-mono text-xs tabular-nums">{{ item.formatted_price }}</td>
+          <td class="px-5 py-3.5 font-mono text-xs tabular-nums">{{ item.duration_minutes }} daq</td>
+          <td class="px-5 py-3.5 text-xs font-semibold">{{ item.get_status_display }}</td>
+          <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2 text-xs">
+            <a href="{% url 'contests:question_manage' item.pk %}" class="text-blue-700 font-medium hover:underline">Savollar</a>
+            <a href="{% url 'contests:contest_participants' item.pk %}" class="text-slate-700 font-medium hover:underline">Natijalar ({{ item.att_count }})</a>
+            <a href="{% url 'contests:contest_update' item.pk %}" class="text-slate-700 hover:underline">Tahrirlash</a>
+            <form method="post" action="{% url 'contests:contest_delete' item.pk %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="text-red-600 hover:underline">O‘chirish</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="px-5 py-8 text-center text-slate-500">Hali musobaqa yaratilmagan.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<!-- O'quvchi qo'shish va bazadagi o'quvchilar -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+  <section class="bg-white border border-slate-200 rounded-xl p-6 h-fit">
+    <h2 class="font-display text-lg font-bold text-slate-900 mb-1">O‘quvchi qo‘shish</h2>
+    <p class="text-xs text-slate-500 mb-4">Faqat bazaga kiritilgan o‘quvchilar musobaqaga kira oladi.</p>
+    <form method="post" class="space-y-3.5">
+      {% csrf_token %}
+      <input type="hidden" name="add_student" value="1" />
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">{{ student_form.first_name.label }}</label>
+        {{ student_form.first_name }}
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">{{ student_form.last_name.label }}</label>
+        {{ student_form.last_name }}
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">{{ student_form.grade.label }}</label>
+        {{ student_form.grade }}
+      </div>
+      <button type="submit" class="w-full py-2.5 bg-blue-700 text-white text-sm font-semibold rounded-lg hover:bg-blue-800">
+        Bazaga qo‘shish
+      </button>
+    </form>
+  </section>
+
+  <section class="lg:col-span-2 bg-white border border-slate-200 rounded-xl overflow-x-auto">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <h2 class="font-display text-lg font-bold text-slate-900">Bazada ro‘yxatga olingan o‘quvchilar</h2>
+      <span class="font-mono text-xs text-slate-500 tabular-nums">{{ students.count }} nafar</span>
+    </div>
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+        <tr>
+          <th class="px-5 py-3">Ism</th>
+          <th class="px-5 py-3">Familiya</th>
+          <th class="px-5 py-3">Sinf</th>
+          <th class="px-5 py-3 text-right">Amal</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for st in students %}
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-medium text-slate-900">{{ st.first_name }}</td>
+            <td class="px-5 py-3 font-medium text-slate-900">{{ st.last_name }}</td>
+            <td class="px-5 py-3 text-slate-700 tabular-nums">{{ st.grade }}-sinf</td>
+            <td class="px-5 py-3 text-right">
+              <form method="post" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="delete_student_id" value="{{ st.id }}" />
+                <button type="submit" class="text-xs text-red-600 hover:underline">O‘chirish</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="px-5 py-8 text-center text-slate-500">Bazada hali o‘quvchilar yo‘q.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- So'nggi natijalar jadvali -->
+<section class="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+  <div class="px-5 py-4 border-b border-slate-200 font-display font-bold text-slate-900">So‘nggi test natijalari</div>
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+      <tr>
+        <th class="px-5 py-3">O‘quvchi</th>
+        <th class="px-5 py-3">Sinf</th>
+        <th class="px-5 py-3">Musobaqa</th>
+        <th class="px-5 py-3 text-right">Ball</th>
+        <th class="px-5 py-3 text-right">Vaqt</th>
+        <th class="px-5 py-3 text-right">Amal</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for r in recent_results %}
+        <tr class="hover:bg-slate-50">
+          <td class="px-5 py-3 font-medium text-slate-900">{{ r.student.full_name }}</td>
+          <td class="px-5 py-3 text-slate-600 tabular-nums">{{ r.student.grade }}-sinf</td>
+          <td class="px-5 py-3 text-slate-700">{{ r.contest.title }}</td>
+          <td class="px-5 py-3 text-right font-mono font-semibold text-blue-700 tabular-nums">{{ r.score }} / {{ r.max_score }}</td>
+          <td class="px-5 py-3 text-right font-mono text-slate-600 tabular-nums">{{ r.formatted_duration }}</td>
+          <td class="px-5 py-3 text-right">
+            <form method="post" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="delete_attempt_id" value="{{ r.id }}" />
+              <button type="submit" class="text-xs text-red-600 hover:underline">O‘chirish</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Hali topshirilgan natijalar yo‘q.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

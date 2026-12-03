@@ -1,0 +1,33 @@
+{% extends "contests/base.html" %}
+{% block title %}{% if is_edit %}Musobaqani tahrirlash{% else %}Yangi musobaqa{% endif %} — Kelajak Markazi Olimpiadasi{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <div class="mb-6">
+    <a href="{% url 'contests:teacher_dashboard' %}" class="text-sm text-slate-600 hover:text-slate-900">&larr; Boshqaruv paneliga qaytish</a>
+    <h1 class="font-display text-2xl font-bold text-slate-900 mt-2">{% if is_edit %}Musobaqani tahrirlash{% else %}Yangi musobaqa yaratish{% endif %}</h1>
+  </div>
+
+  <form method="post" class="bg-white border border-slate-200 rounded-xl p-8 space-y-5">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {% for field in form %}
+        <div class="{% if field.name in 'title,description,rules,prize_info' %}sm:col-span-2{% endif %}">
+          <label class="block text-xs font-medium text-slate-700 mb-1">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="pt-4 flex justify-end gap-3">
+      <a href="{% url 'contests:teacher_dashboard' %}" class="px-4 py-2.5 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg">Bekor qilish</a>
+      <button type="submit" class="px-5 py-2.5 bg-blue-700 text-white text-sm font-semibold rounded-lg hover:bg-blue-800">Saqlash</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
