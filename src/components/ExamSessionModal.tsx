@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Clock, Award, CheckCircle2, X } from 'lucide-react';
 import type { Attempt, CorrectOption, LeaderboardRow, Olympiad, Question, Student } from '../types';
+import { fetchLeaderboard, submitAttempt } from '../services/firestoreDb';
 import { formatDuration, formatGradeRange } from '../utils/format';
 
 interface ExamSessionModalProps {
@@ -28,10 +29,11 @@ export const ExamSessionModal: React.FC<ExamSessionModalProps> = ({
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
   const startTimeRef = useRef<number>(Date.now());
 
+  const startedAtIsoRef = useRef<string>(new Date().toISOString());
+
   useEffect(() => {
     if (submittedAttempt) {
-      fetch(`/api/olympiads/${olympiad.id}/leaderboard`)
-        .then((r) => r.json())
+      fetchLeaderboard(olympiad.id)
         .then((rows) => setLeaderboard(rows))
         .catch(() => {});
     }
@@ -42,20 +44,15 @@ export const ExamSessionModal: React.FC<ExamSessionModalProps> = ({
     setSubmitting(true);
     const elapsed = Math.max(1, Math.round((Date.now() - startTimeRef.current) / 1000));
     try {
-      const res = await fetch(`/api/olympiads/${olympiad.id}/submit`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          studentId: student.id,
-          answers,
-          durationSeconds: elapsed,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setSubmittedAttempt(data);
-        await onSubmitted();
-      }
+      const data = await submitAttempt(
+        olympiad,
+        student,
+        answers,
+        elapsed,
+        startedAtIsoRef.current,
+      );
+      setSubmittedAttempt(data);
+      await onSubmitted();
     } finally {
       setSubmitting(false);
     }

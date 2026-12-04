@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { LeaderboardRow, Olympiad } from '../types';
+import { fetchLeaderboard } from '../services/firestoreDb';
 import { formatDuration, formatGradeRange, getStatusLabel } from '../utils/format';
 
 interface LeaderboardViewProps {
@@ -20,9 +21,9 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ olympiads }) =
   useEffect(() => {
     if (!selectedId) return;
     setLoading(true);
-    fetch(`/api/olympiads/${selectedId}/leaderboard`)
-      .then((r) => r.json())
+    fetchLeaderboard(selectedId)
       .then((data) => setRows(data))
+      .catch(() => setRows([]))
       .finally(() => setLoading(false));
   }, [selectedId]);
 

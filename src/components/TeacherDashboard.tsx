@@ -1,5 +1,25 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Trash2, Edit3, HelpCircle, Users, X, ArrowLeft, KeyRound } from 'lucide-react';
+import { Plus, Trash2, Edit3, HelpCircle, Users, X, ArrowLeft, KeyRound, CheckCircle2 } from 'lucide-react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { auth } from '../firebase';
+import {
+  addQuestion,
+  addStudent,
+  createOlympiad,
+  deleteAttemptResult,
+  deleteOlympiad,
+  deleteQuestion,
+  deleteStudent,
+  fetchParticipants,
+  fetchRecentResults,
+  fetchStudents,
+  fetchTeacherQuestions,
+  loginTeacher,
+  signInTeacherWithGoogle,
+  updateOlympiad,
+  updateRegistrationPaymentStatus,
+  updateTeacherCredentials,
+} from '../services/firestoreDb';
 import type {
   CorrectOption,
   Olympiad,
@@ -21,10 +41,9 @@ import {
 
 interface TeacherDashboardProps {
   teacher: TeacherUser | null;
-  teacherToken: string;
   olympiads: Olympiad[];
   onRefresh: () => Promise<void>;
-  onLoginSuccess: (token: string, teacher: TeacherUser) => void;
+  onLoginSuccess: (teacher: TeacherUser) => void;
   onTeacherUpdated: (teacher: TeacherUser) => void;
 }
 
@@ -40,12 +59,14 @@ const SUBJECT_OPTIONS = [
 
 export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   teacher,
-  teacherToken,
   olympiads,
   onRefresh,
   onLoginSuccess,
   onTeacherUpdated,
 }) => {
+  const [fbUser, setFbUser] = useState<User | null>(auth.currentUser);
+  const [googleBusy, setGoogleBusy] = useState(false);
+
   // Inline login state if unauthenticated
   const [loginUser, setLoginUser] = useState('');
   const [loginPass, setLoginPass] = useState('');
@@ -108,55 +129,97 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   // Participants state
   const [participants, setParticipants] = useState<ParticipantRow[]>([]);
 
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (u) => setFbUser(u));
+    return () => unsub();
+  }, []);
+
   const loadTeacherData = useCallback(async () => {
-    if (!teacherToken) return;
-    const headers = { 'x-teacher-token': teacherToken };
-    const [stRes, resRes] = await Promise.all([
-      fetch('/api/students', { headers }),
-      fetch('/api/teacher/recent-results', { headers }),
-    ]);
-    if (stRes.ok) setStudents(await stRes.json());
-    if (resRes.ok) setRecentResults(await resRes.json());
-  }, [teacherToken]);
+    if (!teacher || !auth.currentUser) return;
+    try {
+      const [stList, resList] = await Promise.all([
+        fetchStudents(),
+        fetchRecentResults(),
+      ]);
+      setStudents(stList);
+      setRecentResults(resList);
+    } catch {
+      // Handled gracefully
+    }
+  }, [teacher]);
 
   useEffect(() => {
     void loadTeacherData();
     setSubView('list');
   }, [loadTeacherData]);
 
+  const handleGoogleSignIn = async () => {
+    setLoginError('');
+    setGoogleBusy(true);
+    try {
+      await signInTeacherWithGoogle();
+    } catch (err) {
+      setLoginError(err instanceof Error ? err.message : 'Google bilan kirishda xatolik.');
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
+
   const handleInlineLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
     setLoginBusy(true);
     try {
-      const res = await fetch('/api/teacher/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: loginUser, password: loginPass }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Login yoki parol noto‘g‘ri.');
-      onLoginSuccess(data.token, data.teacher);
+      const loggedTeacher = await loginTeacher(loginUser, loginPass);
+      onLoginSuccess(loggedTeacher);
     } catch (err) {
-      setLoginError(err instanceof Error ? err.message : 'Xatolik');
+      setLoginError(err instanceof Error ? err.message : 'Login yoki parol noto‘g‘ri.');
     } finally {
       setLoginBusy(false);
     }
   };
 
-  if (!teacher || !teacherToken) {
+  if (!teacher || !fbUser) {
     return (
       <section className="max-w-md mx-auto px-6 py-14">
-        <div className="bg-white border border-slate-200 rounded-xl p-8">
-          <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">O‘qituvchi kirishi</h1>
-          <p className="text-xs text-slate-600 mb-6">
-            Autentifikatsiyadan o‘tmagan foydalanuvchilar boshqaruv paneliga kira olmaydi. Namuna: <span className="font-mono text-slate-900">ustoz</span> / <span className="font-mono text-slate-900">ustoz123</span>
-          </p>
+        <div className="bg-white border border-slate-200 rounded-xl p-8 space-y-4">
+          <div>
+            <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">O‘qituvchi kirishi</h1>
+            <p className="text-xs text-slate-600">
+              Ma’lumotlar doimiy saqlanishi uchun avval Google hisobingiz bilan ulaning, so‘ng login va parolni kiriting. Boshlang‘ich: <span className="font-mono text-slate-900">ustoz</span> / <span className="font-mono text-slate-900">ustoz123</span>
+            </p>
+          </div>
           {loginError && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
               {loginError}
             </div>
           )}
+
+          {fbUser ? (
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+              <div className="flex items-center gap-2 min-w-0">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                <span className="truncate font-medium">{fbUser.email}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                className="text-[11px] font-semibold text-emerald-700 hover:underline shrink-0 cursor-pointer"
+              >
+                Almashtirish
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={googleBusy}
+              onClick={handleGoogleSignIn}
+              className="w-full py-2.5 px-4 border border-slate-300 bg-white text-slate-800 text-sm font-semibold rounded-lg hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+            >
+              {googleBusy ? 'Ulanmoqda...' : '1. Google hisob bilan ulanish'}
+            </button>
+          )}
+
           <form onSubmit={handleInlineLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">Foydalanuvchi nomi</label>
@@ -182,8 +245,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             </div>
             <button
               type="submit"
-              disabled={loginBusy}
-              className="w-full py-2.5 bg-[#1D4ED8] text-white text-sm font-semibold rounded-lg hover:bg-[#1E40AF] cursor-pointer"
+              disabled={loginBusy || !fbUser}
+              className="w-full py-2.5 bg-[#1D4ED8] text-white text-sm font-semibold rounded-lg hover:bg-[#1E40AF] disabled:opacity-50 cursor-pointer"
             >
               {loginBusy ? 'Tekshirilmoqda...' : 'Kirish'}
             </button>
@@ -196,42 +259,26 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     setStMsg('');
-    const res = await fetch('/api/students', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-teacher-token': teacherToken,
-      },
-      body: JSON.stringify({ firstName: stFirst, lastName: stLast, grade: stGrade }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setStMsg(data.error || 'Xatolik');
-      return;
+    try {
+      const data = await addStudent(stFirst, stLast, stGrade);
+      setStFirst('');
+      setStLast('');
+      setStMsg(`${data.firstName} ${data.lastName} (${data.grade}-sinf) bazaga qo‘shildi.`);
+      await loadTeacherData();
+    } catch (err) {
+      setStMsg(err instanceof Error ? err.message : 'Xatolik');
     }
-    setStFirst('');
-    setStLast('');
-    setStMsg(`${data.firstName} ${data.lastName} (${data.grade}-sinf) bazaga qo‘shildi.`);
-    await loadTeacherData();
   };
 
-  const handleDeleteStudent = async (id: string) => {
-    await fetch(`/api/students/${id}`, {
-      method: 'DELETE',
-      headers: { 'x-teacher-token': teacherToken },
-    });
+  const handleDeleteStudent = async (student: Student) => {
+    await deleteStudent(student);
     await loadTeacherData();
   };
 
   const handleDeleteResult = async (id: string) => {
-    const res = await fetch(`/api/attempts/${id}`, {
-      method: 'DELETE',
-      headers: { 'x-teacher-token': teacherToken },
-    });
-    if (res.ok) {
-      await loadTeacherData();
-      await onRefresh();
-    }
+    await deleteAttemptResult(id);
+    await loadTeacherData();
+    await onRefresh();
   };
 
   const openCreateForm = () => {
@@ -275,31 +322,25 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     setFormError('');
     setSaving(true);
     try {
-      const url = editingId ? `/api/olympiads/${editingId}` : '/api/olympiads';
-      const method = editingId ? 'PUT' : 'POST';
-      const res = await fetch(url, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          'x-teacher-token': teacherToken,
-        },
-        body: JSON.stringify({
-          title,
-          subject,
-          description,
-          minGrade,
-          maxGrade,
-          stagesCount,
-          questionsCount,
-          priceUzs,
-          durationMinutes,
-          status,
-          rules,
-          prizeInfo,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Saqlashda xatolik');
+      const payload = {
+        title,
+        subject,
+        description,
+        minGrade,
+        maxGrade,
+        stagesCount,
+        questionsCount,
+        priceUzs,
+        durationMinutes,
+        status,
+        rules,
+        prizeInfo,
+      };
+      if (editingId) {
+        await updateOlympiad(editingId, payload);
+      } else {
+        await createOlympiad(payload);
+      }
       setFormOpen(false);
       await onRefresh();
     } catch (err) {
@@ -310,20 +351,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   };
 
   const handleDeleteOlympiad = async (id: string) => {
-    await fetch(`/api/olympiads/${id}`, {
-      method: 'DELETE',
-      headers: { 'x-teacher-token': teacherToken },
-    });
+    await deleteOlympiad(id);
+    await loadTeacherData();
     await onRefresh();
   };
 
   const loadQuestions = async (olympiad: Olympiad) => {
     setActiveOlympiad(olympiad);
     setSubView('questions');
-    const res = await fetch(`/api/olympiads/${olympiad.id}/questions`, {
-      headers: { 'x-teacher-token': teacherToken },
-    });
-    const list: Question[] = await res.json();
+    const list = await fetchTeacherQuestions(olympiad.id);
     setQuestions(list);
     setQOrder(list.length + 1);
   };
@@ -331,41 +367,29 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   const handleAddQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeOlympiad) return;
-    const res = await fetch(`/api/olympiads/${activeOlympiad.id}/questions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-teacher-token': teacherToken,
-      },
-      body: JSON.stringify({
-        stageNumber: qStage,
-        order: qOrder,
-        text: qText,
-        optionA: qA,
-        optionB: qB,
-        optionC: qC,
-        optionD: qD,
-        correctOption: qCorrect,
-        points: qPoints,
-      }),
+    await addQuestion(activeOlympiad.id, {
+      stageNumber: qStage,
+      order: qOrder,
+      text: qText,
+      optionA: qA,
+      optionB: qB,
+      optionC: qC,
+      optionD: qD,
+      correctOption: qCorrect,
+      points: qPoints,
     });
-    if (res.ok) {
-      setQText('');
-      setQA('');
-      setQB('');
-      setQC('');
-      setQD('');
-      await loadQuestions(activeOlympiad);
-      await onRefresh();
-    }
+    setQText('');
+    setQA('');
+    setQB('');
+    setQC('');
+    setQD('');
+    await loadQuestions(activeOlympiad);
+    await onRefresh();
   };
 
   const handleDeleteQuestion = async (qId: string) => {
     if (!activeOlympiad) return;
-    await fetch(`/api/questions/${qId}`, {
-      method: 'DELETE',
-      headers: { 'x-teacher-token': teacherToken },
-    });
+    await deleteQuestion(activeOlympiad.id, qId);
     await loadQuestions(activeOlympiad);
     await onRefresh();
   };
@@ -373,23 +397,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   const loadParticipants = async (olympiad: Olympiad) => {
     setActiveOlympiad(olympiad);
     setSubView('participants');
-    const res = await fetch(`/api/olympiads/${olympiad.id}/participants`, {
-      headers: { 'x-teacher-token': teacherToken },
-    });
-    const data: ParticipantRow[] = await res.json();
+    const data = await fetchParticipants(olympiad.id);
     setParticipants(data);
   };
 
   const handleUpdatePayment = async (regId: string, paymentStatus: PaymentStatus) => {
     if (!activeOlympiad) return;
-    await fetch(`/api/registrations/${regId}/status`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-teacher-token': teacherToken,
-      },
-      body: JSON.stringify({ paymentStatus }),
-    });
+    await updateRegistrationPaymentStatus(regId, paymentStatus);
     await loadParticipants(activeOlympiad);
   };
 
@@ -598,7 +612,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       <td className="px-5 py-3 text-right">
                         <button
                           type="button"
-                          onClick={() => handleDeleteStudent(st.id)}
+                          onClick={() => handleDeleteStudent(st)}
                           className="text-xs text-red-600 hover:underline cursor-pointer"
                         >
                           O‘chirish
@@ -1090,26 +1104,17 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 }
                 setCredsSaving(true);
                 try {
-                  const res = await fetch('/api/teacher/credentials', {
-                    method: 'PUT',
-                    headers: {
-                      'Content-Type': 'application/json',
-                      'x-teacher-token': teacherToken,
-                    },
-                    body: JSON.stringify({
-                      currentPassword,
-                      newUsername,
-                      newPassword,
-                    }),
+                  const updatedTeacher = await updateTeacherCredentials({
+                    currentPassword,
+                    newUsername,
+                    newPassword,
                   });
-                  const data = await res.json();
-                  if (!res.ok) throw new Error(data.error || 'Yangilashda xatolik');
-                  onTeacherUpdated(data.teacher);
+                  onTeacherUpdated(updatedTeacher);
                   setCurrentPassword('');
                   setNewPassword('');
                   setConfirmPassword('');
                   setCredsSuccess(
-                    `Saqlandi! Yangi login: ${data.teacher.username}`,
+                    `Saqlandi! Yangi login: ${updatedTeacher.username}`,
                   );
                 } catch (err) {
                   setCredsError(err instanceof Error ? err.message : 'Xatolik yuz berdi');

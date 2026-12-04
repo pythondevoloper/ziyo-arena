@@ -1,0 +1,330 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'computeruz559@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprints (Pillar 2: Anti-Update-Gap)
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTeacherAuth(data) {
+      return data.keys().hasAll(['id', 'username', 'fullName', 'passwordSalt', 'passwordHash', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'username', 'fullName', 'passwordSalt', 'passwordHash', 'updatedAt'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 64
+        && data.username is string && data.username.size() >= 3 && data.username.size() <= 50 && data.username.matches('^[a-zA-Z0-9_.-]+$')
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100
+        && data.passwordSalt is string && data.passwordSalt.size() >= 16 && data.passwordSalt.size() <= 128
+        && data.passwordHash is string && data.passwordHash.size() >= 32 && data.passwordHash.size() <= 256
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSeedMeta(data) {
+      return data.keys().hasAll(['seeded', 'createdAt'])
+        && data.keys().hasOnly(['seeded', 'createdAt'])
+        && data.seeded is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOlympiad(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'subject', 'description', 'rules', 'prizeInfo',
+          'minGrade', 'maxGrade', 'stagesCount', 'questionsCount', 'priceUzs',
+          'durationMinutes', 'status', 'startAt', 'endAt', 'isPublished',
+          'participantsCount', 'actualQuestionsCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'subject', 'description', 'rules', 'prizeInfo',
+          'minGrade', 'maxGrade', 'stagesCount', 'questionsCount', 'priceUzs',
+          'durationMinutes', 'status', 'startAt', 'endAt', 'isPublished',
+          'participantsCount', 'actualQuestionsCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 80
+        && data.description is string && data.description.size() <= 2000
+        && data.rules is string && data.rules.size() <= 3000
+        && data.prizeInfo is string && data.prizeInfo.size() <= 1000
+        && data.minGrade is int && data.minGrade >= 1 && data.minGrade <= 11
+        && data.maxGrade is int && data.maxGrade >= data.minGrade && data.maxGrade <= 11
+        && data.stagesCount is int && data.stagesCount >= 1 && data.stagesCount <= 10
+        && data.questionsCount is int && data.questionsCount >= 0 && data.questionsCount <= 200
+        && data.priceUzs is int && data.priceUzs >= 0 && data.priceUzs <= 10000000
+        && data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 360
+        && data.status in ['active', 'upcoming', 'finished']
+        && data.startAt is string && data.startAt.size() <= 64
+        && data.endAt is string && data.endAt.size() <= 64
+        && data.isPublished is bool
+        && data.participantsCount is int && data.participantsCount >= 0 && data.participantsCount <= 100000
+        && data.actualQuestionsCount is int && data.actualQuestionsCount >= 0 && data.actualQuestionsCount <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestion(data) {
+      return data.keys().hasAll([
+          'id', 'olympiadId', 'olympiadPublished', 'stageNumber', 'order',
+          'text', 'optionA', 'optionB', 'optionC', 'optionD',
+          'correctOption', 'points', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'olympiadId', 'olympiadPublished', 'stageNumber', 'order',
+          'text', 'optionA', 'optionB', 'optionC', 'optionD',
+          'correctOption', 'points', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.olympiadId)
+        && data.olympiadPublished is bool
+        && data.stageNumber is int && data.stageNumber >= 1 && data.stageNumber <= 10
+        && data.order is int && data.order >= 1 && data.order <= 500
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 2000
+        && data.optionA is string && data.optionA.size() >= 1 && data.optionA.size() <= 500
+        && data.optionB is string && data.optionB.size() >= 1 && data.optionB.size() <= 500
+        && data.optionC is string && data.optionC.size() >= 1 && data.optionC.size() <= 500
+        && data.optionD is string && data.optionD.size() >= 1 && data.optionD.size() <= 500
+        && data.correctOption in ['A', 'B', 'C', 'D']
+        && data.points is int && data.points >= 1 && data.points <= 100
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'firstName', 'lastName', 'grade', 'lookupId', 'createdAt'])
+        && data.keys().hasOnly(['id', 'firstName', 'lastName', 'grade', 'lookupId', 'createdAt'])
+        && isValidId(data.id)
+        && data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 80
+        && data.lastName is string && data.lastName.size() >= 1 && data.lastName.size() <= 80
+        && data.grade is int && data.grade >= 1 && data.grade <= 11
+        && isValidId(data.lookupId)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudentLookup(data) {
+      return data.keys().hasAll(['studentId', 'firstName', 'lastName', 'grade', 'active', 'createdAt'])
+        && data.keys().hasOnly(['studentId', 'firstName', 'lastName', 'grade', 'active', 'createdAt'])
+        && isValidId(data.studentId)
+        && data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 80
+        && data.lastName is string && data.lastName.size() >= 1 && data.lastName.size() <= 80
+        && data.grade is int && data.grade >= 1 && data.grade <= 11
+        && data.active is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+          'id', 'olympiadId', 'studentId', 'studentName', 'studentGrade',
+          'paymentStatus', 'receiptCode', 'registeredAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'olympiadId', 'studentId', 'studentName', 'studentGrade',
+          'paymentStatus', 'receiptCode', 'registeredAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.olympiadId)
+        && isValidId(data.studentId)
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 160
+        && data.studentGrade is int && data.studentGrade >= 1 && data.studentGrade <= 11
+        && data.paymentStatus in ['free', 'pending', 'paid']
+        && data.receiptCode is string && data.receiptCode.size() <= 120
+        && data.registeredAt is timestamp;
+    }
+
+    function isValidAttempt(data) {
+      return data.keys().hasAll([
+          'id', 'registrationId', 'olympiadId', 'contestTitle', 'studentId',
+          'studentName', 'studentGrade', 'startedAt', 'finishedAt',
+          'score', 'maxScore', 'durationSeconds', 'isSubmitted', 'answers'
+        ])
+        && data.keys().hasOnly([
+          'id', 'registrationId', 'olympiadId', 'contestTitle', 'studentId',
+          'studentName', 'studentGrade', 'startedAt', 'finishedAt',
+          'score', 'maxScore', 'durationSeconds', 'isSubmitted', 'answers'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.registrationId)
+        && isValidId(data.olympiadId)
+        && data.contestTitle is string && data.contestTitle.size() >= 1 && data.contestTitle.size() <= 160
+        && isValidId(data.studentId)
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 160
+        && data.studentGrade is int && data.studentGrade >= 1 && data.studentGrade <= 11
+        && data.startedAt is string && data.startedAt.size() <= 64
+        && data.finishedAt is timestamp
+        && data.score is int && data.score >= 0 && data.score <= 10000
+        && data.maxScore is int && data.maxScore >= 0 && data.maxScore <= 10000
+        && data.durationSeconds is int && data.durationSeconds >= 1 && data.durationSeconds <= 86400
+        && data.isSubmitted is bool
+        && data.answers is map && data.answers.size() <= 200;
+    }
+
+    // Connection health check doc
+    match /test/{docId} {
+      allow get: if isValidId(docId) && (isAdmin() || resource == null);
+    }
+
+    // Admin UID registry
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // Teacher Auth & Seed Metadata (Admin Only)
+    match /settings/teacher_auth {
+      allow get: if isAdmin();
+      allow create: if isAdmin() && isValidTeacherAuth(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidTeacherAuth(incoming()) && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['id', 'username', 'fullName', 'passwordSalt', 'passwordHash', 'updatedAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /settings/seed_meta {
+      allow get: if isAdmin();
+      allow create: if isAdmin() && isValidSeedMeta(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidSeedMeta(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+    }
+
+    // Olympiads & Questions
+    match /olympiads/{olympiadId} {
+      allow get: if isValidId(olympiadId) && (isAdmin() || resource == null || resource.data.isPublished == true);
+      allow list: if isAdmin() || resource.data.isPublished == true;
+      allow create: if isValidId(olympiadId) && isAdmin() && isValidOlympiad(incoming())
+        && incoming().id == olympiadId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(olympiadId) && isValidOlympiad(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subject', 'description', 'rules', 'prizeInfo',
+            'minGrade', 'maxGrade', 'stagesCount', 'questionsCount', 'priceUzs',
+            'durationMinutes', 'status', 'startAt', 'endAt', 'isPublished',
+            'participantsCount', 'actualQuestionsCount', 'updatedAt'
+          ])) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['participantsCount', 'updatedAt'])
+            && incoming().participantsCount == existing().participantsCount + 1)
+        );
+      allow delete: if isValidId(olympiadId) && isAdmin();
+
+      match /questions/{questionId} {
+        allow get: if isValidId(olympiadId) && isValidId(questionId)
+          && (isAdmin() || resource == null || resource.data.olympiadPublished == true);
+        allow list: if isAdmin() || resource.data.olympiadPublished == true;
+        allow create: if isValidId(olympiadId) && isValidId(questionId) && isAdmin()
+          && isValidQuestion(incoming())
+          && incoming().id == questionId
+          && incoming().olympiadId == olympiadId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/olympiads/$(olympiadId));
+        allow update: if isValidId(olympiadId) && isValidId(questionId) && isAdmin()
+          && isValidQuestion(incoming())
+          && incoming().id == existing().id
+          && incoming().olympiadId == existing().olympiadId
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if isValidId(olympiadId) && isValidId(questionId) && isAdmin();
+      }
+    }
+
+    // Teacher-only Student Roster (PII isolated from public list)
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(studentId) && isAdmin() && isValidStudent(incoming())
+        && incoming().id == studentId
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(studentId) && isAdmin() && isValidStudent(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(studentId) && isAdmin();
+    }
+
+    // Hash-keyed lookup (single-doc get only, list forbidden for non-admins)
+    match /studentLookup/{lookupId} {
+      allow get: if isValidId(lookupId) && (isAdmin() || resource == null || resource.data.active == true);
+      allow list: if isAdmin();
+      allow create: if isValidId(lookupId) && isAdmin() && isValidStudentLookup(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(lookupId) && isAdmin() && isValidStudentLookup(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(lookupId) && isAdmin();
+    }
+
+    // Registrations
+    match /registrations/{registrationId} {
+      allow get: if isValidId(registrationId) && (isAdmin() || resource == null || resource.data.studentId is string);
+      allow list: if isAdmin();
+      allow create: if isValidId(registrationId) && isValidRegistration(incoming())
+        && incoming().id == registrationId
+        && incoming().registeredAt == request.time
+        && exists(/databases/$(database)/documents/olympiads/$(incoming().olympiadId))
+        && exists(/databases/$(database)/documents/students/$(incoming().studentId));
+      allow update: if isValidId(registrationId) && isValidRegistration(incoming())
+        && incoming().id == existing().id
+        && incoming().olympiadId == existing().olympiadId
+        && incoming().studentId == existing().studentId
+        && incoming().registeredAt == existing().registeredAt
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'receiptCode'])) ||
+          (existing().paymentStatus == 'pending' && incoming().paymentStatus == 'paid'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'receiptCode']))
+        );
+      allow delete: if isValidId(registrationId) && isAdmin();
+    }
+
+    // Attempts & Leaderboard
+    match /attempts/{attemptId} {
+      allow get: if isValidId(attemptId) && (isAdmin() || resource == null || resource.data.isSubmitted == true);
+      allow list: if isAdmin() || resource.data.isSubmitted == true;
+      allow create: if isValidId(attemptId) && isValidAttempt(incoming())
+        && incoming().id == attemptId
+        && incoming().isSubmitted == true
+        && incoming().finishedAt == request.time
+        && exists(/databases/$(database)/documents/olympiads/$(incoming().olympiadId))
+        && exists(/databases/$(database)/documents/students/$(incoming().studentId))
+        && exists(/databases/$(database)/documents/registrations/$(incoming().registrationId));
+      allow update: if isValidId(attemptId) && isAdmin() && isValidAttempt(incoming())
+        && incoming().id == existing().id
+        && incoming().olympiadId == existing().olympiadId
+        && incoming().studentId == existing().studentId;
+      allow delete: if isValidId(attemptId) && isAdmin();
+    }
+  }
+}

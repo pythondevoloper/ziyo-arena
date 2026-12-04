@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, Trophy, ArrowRight } from 'lucide-react';
+import { onAuthStateChanged } from 'firebase/auth';
 import { Navbar, type ActiveTab } from './components/Navbar';
 import { TeacherLoginModal } from './components/TeacherLoginModal';
 import { OlympiadDetailModal } from './components/OlympiadDetailModal';
@@ -7,6 +8,13 @@ import { ExamSessionModal } from './components/ExamSessionModal';
 import { LeaderboardView } from './components/LeaderboardView';
 import { TeacherDashboard } from './components/TeacherDashboard';
 import { DjangoCodeExplorer } from './components/DjangoCodeExplorer';
+import { auth } from './firebase';
+import {
+  ensureFirestoreSeeded,
+  fetchOlympiads,
+  getSavedTeacherSession,
+  logoutTeacher,
+} from './services/firestoreDb';
 import type { Attempt, Olympiad, OlympiadStatus, Question, Student, TeacherUser } from './types';
 import {
   formatGradeRange,
@@ -18,7 +26,6 @@ import {
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('competitions');
   const [teacher, setTeacher] = useState<TeacherUser | null>(null);
-  const [teacherToken, setTeacherToken] = useState<string>('');
   const [olympiads, setOlympiads] = useState<Olympiad[]>([]);
   const [loading, setLoading] = useState(true);
   const [heroImgError, setHeroImgError] = useState(false);
@@ -41,9 +48,10 @@ export default function App() {
 
   const loadData = useCallback(async () => {
     try {
-      const olysRes = await fetch('/api/olympiads');
-      const olysList: Olympiad[] = await olysRes.json();
+      const olysList = await fetchOlympiads();
       setOlympiads(olysList);
+    } catch {
+      setOlympiads([]);
     } finally {
       setLoading(false);
     }
@@ -51,6 +59,26 @@ export default function App() {
 
   useEffect(() => {
     void loadData();
+  }, [loadData]);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (fbUser) => {
+      if (fbUser) {
+        try {
+          await ensureFirestoreSeeded();
+          await loadData();
+        } catch {
+          // Ignore if non-admin Google user
+        }
+        const saved = getSavedTeacherSession();
+        if (saved) {
+          setTeacher(saved);
+        }
+      } else {
+        setTeacher(null);
+      }
+    });
+    return () => unsub();
   }, [loadData]);
 
   const subjects = useMemo(() => {
@@ -79,20 +107,14 @@ export default function App() {
     });
   }, [olympiads, statusFilter, gradeFilter, subjectFilter, searchQuery]);
 
-  const handleTeacherLoginSuccess = (token: string, tch: TeacherUser) => {
-    setTeacherToken(token);
+  const handleTeacherLoginSuccess = (tch: TeacherUser) => {
     setTeacher(tch);
     setActiveTab('teacher');
+    void loadData();
   };
 
   const handleTeacherLogout = async () => {
-    if (teacherToken) {
-      await fetch('/api/teacher/logout', {
-        method: 'POST',
-        headers: { 'x-teacher-token': teacherToken },
-      });
-    }
-    setTeacherToken('');
+    await logoutTeacher();
     setTeacher(null);
     if (activeTab === 'teacher') setActiveTab('competitions');
   };
@@ -276,6 +298,19 @@ export default function App() {
                     <div key={n} className="h-72 bg-white border border-slate-200 rounded-xl animate-pulse" />
                   ))}
                 </div>
+              ) : olympiads.length === 0 ? (
+                <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
+                  <p className="text-slate-600 text-sm mb-4">
+                    Hozircha bulutli bazaga musobaqalar qo‘shilmagan. Boshlash va namuna olimpiadalarni yuklash uchun o‘qituvchi paneliga kiring.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setLoginOpen(true)}
+                    className="px-4 py-2 text-xs font-semibold bg-[#1D4ED8] text-white rounded-lg hover:bg-[#1E40AF] cursor-pointer"
+                  >
+                    O‘qituvchi panelga kirish
+                  </button>
+                </div>
               ) : filteredOlympiads.length === 0 ? (
                 <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
                   <p className="text-slate-600 text-sm mb-4">
@@ -360,7 +395,6 @@ export default function App() {
         {activeTab === 'teacher' && (
           <TeacherDashboard
             teacher={teacher}
-            teacherToken={teacherToken}
             olympiads={olympiads}
             onRefresh={loadData}
             onLoginSuccess={handleTeacherLoginSuccess}

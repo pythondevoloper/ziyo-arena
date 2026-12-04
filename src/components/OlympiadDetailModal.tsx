@@ -2,6 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { X, CreditCard, CheckCircle2, AlertCircle, Play, Trophy } from 'lucide-react';
 import type { Attempt, LeaderboardRow, Olympiad, Question, Registration, Student } from '../types';
 import {
+  enterOlympiad,
+  fetchLeaderboard,
+  fetchSanitizedQuestions,
+  payRegistration,
+} from '../services/firestoreDb';
+import {
   formatDuration,
   formatGradeRange,
   formatUzs,
@@ -48,14 +54,12 @@ export const OlympiadDetailModal: React.FC<OlympiadDetailModalProps> = ({
   const [receiptCode, setReceiptCode] = useState('');
 
   useEffect(() => {
-    fetch(`/api/olympiads/${olympiad.id}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (typeof data.questionsCount === 'number') setQuestionsTotal(data.questionsCount);
+    fetchSanitizedQuestions(olympiad.id)
+      .then((qs) => {
+        setQuestionsTotal(qs.length);
       })
       .catch(() => {});
-    fetch(`/api/olympiads/${olympiad.id}/leaderboard`)
-      .then((r) => r.json())
+    fetchLeaderboard(olympiad.id)
       .then((rows) => setTopRows(rows.slice(0, 5)))
       .catch(() => {});
   }, [olympiad.id]);
@@ -65,18 +69,7 @@ export const OlympiadDetailModal: React.FC<OlympiadDetailModalProps> = ({
     setError('');
     setBusy(true);
     try {
-      const res = await fetch(`/api/olympiads/${olympiad.id}/entry`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ firstName, lastName, grade }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setVerifiedStudent(null);
-        setRegistration(null);
-        setError(data.error || 'Kirish rad etildi.');
-        return;
-      }
+      const data = await enterOlympiad(olympiad, firstName, lastName, grade);
       setVerifiedStudent(data.student);
       setRegistration(data.registration);
       setAttempt(data.attempt);
@@ -87,8 +80,10 @@ export const OlympiadDetailModal: React.FC<OlympiadDetailModalProps> = ({
       } else if (data.registration.paymentStatus === 'free' || data.registration.paymentStatus === 'paid') {
         onStartExam(olympiad, data.student, data.questions || [], null);
       }
-    } catch {
-      setError('Server bilan bog‘lanishda xatolik.');
+    } catch (err) {
+      setVerifiedStudent(null);
+      setRegistration(null);
+      setError(err instanceof Error ? err.message : 'Kirish rad etildi.');
     } finally {
       setBusy(false);
     }
@@ -100,13 +95,7 @@ export const OlympiadDetailModal: React.FC<OlympiadDetailModalProps> = ({
     setError('');
     setBusy(true);
     try {
-      const res = await fetch(`/api/registrations/${registration.id}/pay`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ method: payMethod, receiptCode }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'To‘lov tasdiqlanmadi');
+      const data = await payRegistration(registration.id, olympiad.id, payMethod, receiptCode);
       setRegistration(data.registration);
       setSanitizedQuestions(data.questions || []);
       onStartExam(olympiad, verifiedStudent, data.questions || [], null);

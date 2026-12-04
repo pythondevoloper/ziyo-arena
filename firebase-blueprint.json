@@ -1,0 +1,509 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized teacher/admin account record",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "TeacherAuth": {
+      "title": "TeacherAuth",
+      "description": "Teacher panel custom login credentials stored securely for the admin",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 50,
+          "pattern": "^[a-zA-Z0-9_.-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "passwordSalt": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "passwordHash": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "username", "fullName", "passwordSalt", "passwordHash", "updatedAt"]
+    },
+    "SeedMeta": {
+      "title": "SeedMeta",
+      "description": "Tracks one-time initial sample dataset seeding",
+      "type": "object",
+      "properties": {
+        "seeded": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["seeded", "createdAt"]
+    },
+    "Olympiad": {
+      "title": "Olympiad",
+      "description": "School olympiad or subject competition",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "rules": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "prizeInfo": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "minGrade": {
+          "type": "integer"
+        },
+        "maxGrade": {
+          "type": "integer"
+        },
+        "stagesCount": {
+          "type": "integer"
+        },
+        "questionsCount": {
+          "type": "integer"
+        },
+        "priceUzs": {
+          "type": "integer"
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "upcoming", "finished"]
+        },
+        "startAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "endAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "participantsCount": {
+          "type": "integer"
+        },
+        "actualQuestionsCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "subject",
+        "description",
+        "rules",
+        "prizeInfo",
+        "minGrade",
+        "maxGrade",
+        "stagesCount",
+        "questionsCount",
+        "priceUzs",
+        "durationMinutes",
+        "status",
+        "startAt",
+        "endAt",
+        "isPublished",
+        "participantsCount",
+        "actualQuestionsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Multiple-choice olympiad question",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "olympiadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "olympiadPublished": {
+          "type": "boolean"
+        },
+        "stageNumber": {
+          "type": "integer"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "optionA": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "optionB": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "optionC": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "optionD": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "correctOption": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D"]
+        },
+        "points": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "olympiadId",
+        "olympiadPublished",
+        "stageNumber",
+        "order",
+        "text",
+        "optionA",
+        "optionB",
+        "optionC",
+        "optionD",
+        "correctOption",
+        "points",
+        "createdAt"
+      ]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Teacher-managed student roster record",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "firstName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "lastName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "integer"
+        },
+        "lookupId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "firstName", "lastName", "grade", "lookupId", "createdAt"]
+    },
+    "StudentLookup": {
+      "title": "StudentLookup",
+      "description": "Hash-keyed student verification record preventing roster listing",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "firstName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "lastName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["studentId", "firstName", "lastName", "grade", "active", "createdAt"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Student registration and payment status for an olympiad",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "olympiadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "studentGrade": {
+          "type": "integer"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["free", "pending", "paid"]
+        },
+        "receiptCode": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "registeredAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "olympiadId",
+        "studentId",
+        "studentName",
+        "studentGrade",
+        "paymentStatus",
+        "receiptCode",
+        "registeredAt"
+      ]
+    },
+    "Attempt": {
+      "title": "Attempt",
+      "description": "Submitted olympiad exam attempt and score",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "registrationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "olympiadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "contestTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "studentGrade": {
+          "type": "integer"
+        },
+        "startedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "finishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "maxScore": {
+          "type": "integer"
+        },
+        "durationSeconds": {
+          "type": "integer"
+        },
+        "isSubmitted": {
+          "type": "boolean"
+        },
+        "answers": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "registrationId",
+        "olympiadId",
+        "contestTitle",
+        "studentId",
+        "studentName",
+        "studentGrade",
+        "startedAt",
+        "finishedAt",
+        "score",
+        "maxScore",
+        "durationSeconds",
+        "isSubmitted",
+        "answers"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UIDs"
+    },
+    "/settings/teacher_auth": {
+      "schema": { "$ref": "#/entities/TeacherAuth" },
+      "description": "Teacher panel username and hashed password"
+    },
+    "/settings/seed_meta": {
+      "schema": { "$ref": "#/entities/SeedMeta" },
+      "description": "Seed state flag"
+    },
+    "/olympiads/{olympiadId}": {
+      "schema": { "$ref": "#/entities/Olympiad" },
+      "description": "Olympiad competition records"
+    },
+    "/olympiads/{olympiadId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Olympiad test questions subcollection"
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Teacher-managed student roster"
+    },
+    "/studentLookup/{lookupId}": {
+      "schema": { "$ref": "#/entities/StudentLookup" },
+      "description": "Hash-keyed student lookup documents"
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Olympiad registrations and payment status"
+    },
+    "/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/Attempt" },
+      "description": "Submitted olympiad test attempts and leaderboard rows"
+    }
+  }
+}
